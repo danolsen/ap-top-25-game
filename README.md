@@ -42,3 +42,11 @@ Built with the [T3 Stack](https://create.t3.gg/) (Next.js, NextAuth, Drizzle, tR
    ```
 
 6. Create an account at `/signup`, then sign in at `/login`.
+
+7. Promote the first Super Admin (one-time), then **sign out and sign back in** so the session picks up the new role:
+
+   ```bash
+   SUPER_ADMIN_EMAIL=you@example.com npm run db:seed:super-admin
+   ```
+
+   Open **Admin** in the nav to manage Member / Admin / Super Admin roles.

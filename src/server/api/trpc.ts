@@ -8,11 +8,13 @@
  */
 
 import { initTRPC, TRPCError } from "@trpc/server";
+import { eq } from "drizzle-orm";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
 import { auth } from "~/server/auth";
 import { db } from "~/server/db";
+import { users } from "~/server/db/schema";
 
 /**
  * 1. CONTEXT
@@ -131,3 +133,27 @@ export const protectedProcedure = t.procedure
       },
     });
   });
+
+/**
+ * Super-admin-only procedure. Re-checks role from the database so JWT lag cannot
+ * grant admin APIs after a demotion.
+ */
+export const superAdminProcedure = protectedProcedure.use(
+  async ({ ctx, next }) => {
+    const dbUser = await ctx.db.query.users.findFirst({
+      where: eq(users.id, ctx.session.user.id),
+      columns: { role: true },
+    });
+
+    if (dbUser?.role !== "super_admin") {
+      throw new TRPCError({ code: "FORBIDDEN" });
+    }
+
+    return next({
+      ctx: {
+        session: ctx.session,
+        role: "super_admin" as const,
+      },
+    });
+  },
+);
