@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { hash } from "bcryptjs";
 import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import {
@@ -18,7 +19,52 @@ const usernameSchema = z
   )
   .transform((val) => val.toLowerCase());
 
+const registerSchema = z.object({
+  email: z.string().email().transform((val) => val.toLowerCase()),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(128, "Password must be 128 characters or less"),
+  name: z.string().min(1).max(100).optional(),
+});
+
 export const userRouter = createTRPCRouter({
+  /**
+   * Create an email/password account. Client should call NextAuth `signIn` afterward.
+   */
+  register: publicProcedure
+    .input(registerSchema)
+    .mutation(async ({ ctx, input }) => {
+      const existing = await ctx.db.query.users.findFirst({
+        where: eq(users.email, input.email),
+        columns: { id: true },
+      });
+
+      if (existing) {
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "An account with that email already exists.",
+        });
+      }
+
+      const passwordHash = await hash(input.password, 12);
+
+      const [created] = await ctx.db
+        .insert(users)
+        .values({
+          email: input.email,
+          name: input.name,
+          passwordHash,
+        })
+        .returning({
+          id: users.id,
+          email: users.email,
+          name: users.name,
+        });
+
+      return created;
+    }),
+
   /**
    * Fetch the currently signed-in user's full profile details.
    */

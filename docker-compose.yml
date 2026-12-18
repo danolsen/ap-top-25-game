@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: t3-launch-pad
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: t3-launch-pad
+    volumes:
+      - ap_top_25_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d t3-launch-pad"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  t3_launch_pad_pgdata:

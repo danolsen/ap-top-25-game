@@ -11,8 +11,6 @@ export const env = createEnv({
       process.env.NODE_ENV === "production"
         ? z.string()
         : z.string().optional(),
-    AUTH_DISCORD_ID: z.string(),
-    AUTH_DISCORD_SECRET: z.string(),
     DATABASE_URL: z.string().url(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
@@ -23,7 +21,7 @@ export const env = createEnv({
     R2_BUCKET_NAME: z.string(),
     R2_PUBLIC_URL: z.string().url().optional(), // Optional: for public avatar CDN URLs
     RESEND_API_KEY: z.string(),
-    EMAIL_FROM: z.string().default("App <noreply@yourdomain.com>"),
+    EMAIL_FROM: z.string().default("AP Top 25 <noreply@localhost>"),
   },
 
   /**
@@ -41,8 +39,6 @@ export const env = createEnv({
    */
   runtimeEnv: {
     AUTH_SECRET: process.env.AUTH_SECRET,
-    AUTH_DISCORD_ID: process.env.AUTH_DISCORD_ID,
-    AUTH_DISCORD_SECRET: process.env.AUTH_DISCORD_SECRET,
     DATABASE_URL: process.env.DATABASE_URL,
     NODE_ENV: process.env.NODE_ENV,
     R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,

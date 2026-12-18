@@ -4,11 +4,12 @@ import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
+import { ThemeToggle } from "~/components/theme/theme-toggle";
 import { auth, signOut } from "~/server/auth";
 
 export interface NavItem {
@@ -22,7 +23,7 @@ interface NavbarProps {
 }
 
 export async function Navbar({
-  appName = "App Starter",
+  appName = "AP Top 25",
   navItems = [],
 }: NavbarProps) {
   const session = await auth();
@@ -58,8 +59,9 @@ export async function Navbar({
           </nav>
         </div>
 
-        {/* Right: Auth State */}
+        {/* Right: Theme + Auth State */}
         <div className="flex items-center gap-3">
+          <ThemeToggle />
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger
@@ -80,7 +82,9 @@ export async function Navbar({
               </DropdownMenuTrigger>
 
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel className="font-normal">
+                {/* Plain header — Base UI GroupLabel requires Menu.Group context
+                    that does not compose reliably across this server/client boundary. */}
+                <div className="px-2 py-1.5">
                   <div className="flex flex-col space-y-1">
                     <p className="text-sm font-medium leading-none">
                       {user.name ?? "User"}
@@ -89,25 +93,27 @@ export async function Navbar({
                       {user.username ? `@${user.username}` : user.email}
                     </p>
                   </div>
-                </DropdownMenuLabel>
+                </div>
 
                 <DropdownMenuSeparator />
 
-                <DropdownMenuItem render={<Link href="/dashboard" />}>
-                  Dashboard
-                </DropdownMenuItem>
-
-                {user.username && (
-                  <DropdownMenuItem
-                    render={<Link href={`/u/${user.username}`} />}
-                  >
-                    Public Profile
+                <DropdownMenuGroup>
+                  <DropdownMenuItem render={<Link href="/dashboard" />}>
+                    Dashboard
                   </DropdownMenuItem>
-                )}
 
-                <DropdownMenuItem render={<Link href="/settings/profile" />}>
-                  Profile Settings
-                </DropdownMenuItem>
+                  {user.username && (
+                    <DropdownMenuItem
+                      render={<Link href={`/u/${user.username}`} />}
+                    >
+                      Public Profile
+                    </DropdownMenuItem>
+                  )}
+
+                  <DropdownMenuItem render={<Link href="/settings/profile" />}>
+                    Profile Settings
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
 
                 <DropdownMenuSeparator />
 
@@ -127,7 +133,7 @@ export async function Navbar({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <Button render={<Link href="/api/auth/signin" />} size="sm">
+            <Button render={<Link href="/login" />} size="sm">
               Sign in
             </Button>
           )}

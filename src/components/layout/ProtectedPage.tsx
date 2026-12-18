@@ -10,7 +10,7 @@ interface ProtectedPageProps {
 
 export async function ProtectedPage({
   children,
-  redirectTo = "/api/auth/signin",
+  redirectTo = "/login",
 }: ProtectedPageProps) {
   const session = await auth();
 

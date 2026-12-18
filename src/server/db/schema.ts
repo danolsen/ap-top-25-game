@@ -8,7 +8,7 @@ import { type AdapterAccount } from "next-auth/adapters";
  *
  * @see https://orm.drizzle.team/docs/goodies#multi-project-schema
  */
-export const createTable = pgTableCreator((name) => `my-app-skeleton_${name}`);
+export const createTable = pgTableCreator((name) => `ap_top_25_${name}`);
 
 export const users = createTable("user", (d) => ({
   id: d
@@ -17,7 +17,7 @@ export const users = createTable("user", (d) => ({
     .primaryKey()
     .$defaultFn(() => crypto.randomUUID()),
   name: d.varchar({ length: 255 }),
-  email: d.varchar({ length: 255 }).notNull(),
+  email: d.varchar({ length: 255 }).notNull().unique(),
   emailVerified: d
     .timestamp({
       mode: "date",
@@ -25,6 +25,8 @@ export const users = createTable("user", (d) => ({
     })
     .$defaultFn(() => /* @__PURE__ */ new Date()),
   image: d.varchar({ length: 255 }),
+  /** bcrypt hash for email/password auth; null if user has no password yet */
+  passwordHash: d.text("password_hash"),
 
   // --- Shared Social Profile Extensions ---
   username: d.varchar("username", { length: 32 }).unique(),

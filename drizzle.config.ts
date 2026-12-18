@@ -8,5 +8,5 @@ export default {
   dbCredentials: {
     url: env.DATABASE_URL,
   },
-  tablesFilter: ["my-app-skeleton_*"],
+  tablesFilter: ["ap_top_25_*"],
 } satisfies Config;

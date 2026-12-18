@@ -43,12 +43,18 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  nativeButton,
+  render,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
+      // Base UI defaults to a native <button>; when `render` swaps in a Link
+      // (or other non-button), disable native button semantics.
+      nativeButton={nativeButton ?? render == null}
+      render={render}
       {...props}
     />
   )
