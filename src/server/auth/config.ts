@@ -5,6 +5,7 @@ import { type DefaultSession, type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 
+import { type UserRole, userRoleSchema } from "~/server/auth/roles";
 import { db } from "~/server/db";
 import {
   accounts,
@@ -24,11 +25,13 @@ declare module "next-auth" {
     user: {
       id: string;
       username: string | null;
+      role: UserRole;
     } & DefaultSession["user"];
   }
 
   interface User {
     username?: string | null;
+    role?: UserRole;
   }
 }
 
@@ -36,6 +39,11 @@ const credentialsSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
 });
+
+function parseRole(value: unknown): UserRole {
+  const parsed = userRoleSchema.safeParse(value);
+  return parsed.success ? parsed.data : "user";
+}
 
 /**
  * Options for NextAuth.js used to configure adapters, providers, callbacks, etc.
@@ -78,6 +86,7 @@ export const authConfig = {
           name: user.name,
           image: user.image,
           username: user.username,
+          role: user.role,
         };
       },
     }),
@@ -95,11 +104,31 @@ export const authConfig = {
     signIn: "/login",
   },
   callbacks: {
-    jwt: async ({ token, user }) => {
+    jwt: async ({ token, user, trigger }) => {
       if (user) {
         token.sub = user.id;
         token.username = user.username ?? null;
+        token.role = user.role ?? "user";
+        return token;
       }
+
+      // Refresh role/username from DB only when the client explicitly updates
+      // the session. Authorization still re-checks role in superAdminProcedure.
+      if (trigger === "update" && token.sub) {
+        const dbUser = await db.query.users.findFirst({
+          where: eq(users.id, token.sub),
+          columns: {
+            role: true,
+            username: true,
+          },
+        });
+
+        if (dbUser) {
+          token.role = dbUser.role;
+          token.username = dbUser.username ?? null;
+        }
+      }
+
       return token;
     },
     session: ({ session, token }) => {
@@ -112,6 +141,7 @@ export const authConfig = {
           ...session.user,
           id: token.sub!,
           username,
+          role: parseRole(token.role),
         },
       };
     },

@@ -11,6 +11,7 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { ThemeToggle } from "~/components/theme/theme-toggle";
 import { auth, signOut } from "~/server/auth";
+import { canManageRoles } from "~/server/auth/roles";
 
 export interface NavItem {
   label: string;
@@ -28,6 +29,7 @@ export async function Navbar({
 }: NavbarProps) {
   const session = await auth();
   const user = session?.user;
+  const showAdmin = user ? canManageRoles(user.role) : false;
 
   const initials =
     user?.name
@@ -56,6 +58,14 @@ export async function Navbar({
                 {item.label}
               </Link>
             ))}
+            {showAdmin ? (
+              <Link
+                href="/admin/users"
+                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Admin
+              </Link>
+            ) : null}
           </nav>
         </div>
 
@@ -113,6 +123,12 @@ export async function Navbar({
                   <DropdownMenuItem render={<Link href="/settings/profile" />}>
                     Profile Settings
                   </DropdownMenuItem>
+
+                  {showAdmin ? (
+                    <DropdownMenuItem render={<Link href="/admin/users" />}>
+                      Admin
+                    </DropdownMenuItem>
+                  ) : null}
                 </DropdownMenuGroup>
 
                 <DropdownMenuSeparator />
